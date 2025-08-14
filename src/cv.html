@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Functional Tabs Navigation with CRT Curve</title>
+
+  <!-- Font Awesome for the icons -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" />
+
+  <!-- JQuery Library -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+  <style>
+    @font-face {
+      font-family: 'LFCurrySP';
+      src: url('fonts/LFCurrySP.ttf.woff') format('woff'),
+           url('fonts/LFCurrySP.ttf.svg#LFCurrySP') format('svg'),
+           url('fonts/LFCurrySP.ttf.eot'),
+           url('fonts/LFCurrySP.ttf.eot?#iefix') format('embedded-opentype'); 
+      font-weight: normal;
+      font-style: normal;
+    } 
+
+    h1 { 
+      font-family: 'LFCurrySP';
+    }  
+
+    body {
+      cursor: pointer; 
+      color: white; 
+      margin: 10%;
+      font-family: 'LFCurrySP';
+    }
+
+    .navbar {
+      position: fixed;
+      left: 0;
+      top: 0; 
+      width: 100%;
+      max-width: 1200px;
+      background: transparent;
+      z-index: 1000;
+      padding: 5%;
+    }
+
+    .navbar ul {
+      display: flex;
+      list-style: none;
+      padding-left: 40px;
+      margin: 0;
+    }
+
+    .navbar ul li {
+      padding: 10px 30px;
+      font-size: 1rem;
+      border-radius: 20px 20px 0 0;
+      border: 2px solid transparent;
+      border-top-color: #308d46;
+      border-left-color: #308d46;
+      border-right-color: #308d46;
+      transition: background 0.3s;
+    }
+
+    .navbar ul li.active {
+      background: rgba(2, 204, 110, 0);
+    }
+
+    .navbar ul li a {
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .navbar ul li.active a {
+      color: #00ff99;
+    }
+
+    .crt-container::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .crt-container {
+      position: relative;
+      margin-top: 80px; /* Ajuste para navbar fixa */
+      padding: 1em;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+      z-index: 1;
+      box-sizing: border-box;
+    }
+
+    .crt-container .image-row {
+      display: flex;
+      gap: 14px;
+    }
+
+    .crt-container .image-row img {
+      flex: 1 1 0;       /* pode crescer, pode encolher, base 0 */
+      min-width: 0;      /* permite encolher mesmo se conteúdo for grande */
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      box-sizing: border-box;
+}
+
+    .tab-content {
+      display: none;
+      color: #00ff99; 
+      font-size: 1.2em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .feat-card {
+      border-radius: 20px;
+      border: solid 1px #00ff99;
+      width: 100%;
+      padding: 2em;
+    }
+
+    /* Novo: container flexível para imagens lado a lado */
+    .image-row {
+      display: flex;
+      gap: 14px;
+    }
+
+ 
+  /* Ajuste do container de imagens */
+  .image-row {
+    display: flex;
+    flex-wrap: wrap;        /* permite quebra de linha */
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* Ajuste das imagens para ocupar 50% do espaço */
+  .image-row img {
+    flex: 1 1 calc(50% - 14px); /* duas imagens por linha */
+    max-width: calc(50% - 14px);
+    height: auto;
+    object-fit: cover;
+    border-right: solid 14px #00ff99;
+    border-bottom: solid 14px #00ff99;
+    border-radius: 0px;
+    transition: transform 0.3s ease;
+    box-sizing: border-box;
+  }
+
+ 
+
+  /* Responsividade: uma imagem por linha */
+  @media (max-width: 768px) {
+    .image-row img {
+      flex: 1 1 100%;
+      max-width: 100%;
+      border-right: none;
+      border-bottom: solid 14px #00ff99;
+    }
+    .image-row img:last-child {
+      border-bottom: none;
+    }
+  }
+
+   
+
+    /* Efeito hover suave nas imagens (opcional) */
+    .image-row img:hover {
+      transform: scale(1.03);
+      cursor: pointer;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .image-row {
+        flex-direction: column;
+      }
+      .image-row img {
+        border-right: none;
+        border-bottom: solid 14px #00ff99;
+      }
+      .image-row img:last-child {
+        border-bottom: none;
+      }
+    }
+
+  </style>
+
+  <script>
+    $(function () {
+      $('.list-item').click(function () {
+        $('.list-item').removeClass('active');
+        $('.tab-content').removeClass('active');
+        $(this).addClass('active');
+        const index = $(this).index();
+        $('.tab-content').eq(index).addClass('active');
+      });
+    });
+  </script>
+</head>
+<body>
+  <div class="navbar">
+    <ul>
+      <li class="list-item active"><a>CVrance</a></li>
+      <li class="list-item"><a>VR Apartment</a></li>
+      <li class="list-item"><a>TrooKar App</a></li> 
+    </ul>
+  </div>
+
+  <div class="crt-container">
+    <div class="tab-content active">
+      <h2 style="margin: 0;">Project</h2>
+      <h1 style="margin: 0;font-size: 120px;">CVrance</h1>
+
+      <p>A Severance-inspired 3D portfolio experience built with ThreeJS, featuring immersive GLB models and modern web technologies.</p>
+
+      <div class="image-row">
+        <img src="assets/cvrance1.png" alt="CVrance 1" />
+        <img src="assets/cvrance2.png" alt="CVrance 2" />
+      </div>
+
+      <h2>Project Overview</h2>
+      <p style="margin-bottom: 2em;">CVrance transforms the traditional portfolio experience into an immersive 3D environment, drawing inspiration from the clinical, corporate aesthetic of the Severance TV series.</p>
+
+      <div style="display: inline-flex; gap: 1em;">
+        <div class="feat-card"><h3>3D Environment</h3><p>Immersive 3D office space with interactive elements and smooth navigation using ThreeJS technology.</p></div>
+        <div class="feat-card"><h3>User Interaction</h3><p>The main character (me!) is fully interactive. 4 direction movement is performed using both arrow keys or the famous WASD.</p></div>
+        <div class="feat-card"><h3>Modern Stack</h3><p>Built with cutting-edge web technologies for optimal performance and user experience.</p></div>
+      </div>
+
+      <h2>Technology Stack</h2>
+      <div style="display: inline-flex; gap: 1em; width: 100%;">
+        <div class="feat-card" style="text-align: center;"><i class="fa-brands fa-js fa-2x"></i><h3>ThreeJS</h3><p>3D graphics library</p></div>
+        <div class="feat-card" style="text-align: center;"><i class="fa-brands fa-html5 fa-2x" aria-hidden="true"></i><h3>HTML5</h3><p>Markup structure</p></div>
+        <div class="feat-card" style="text-align: center;"><i class="fa-brands fa-css3 fa-2x" aria-hidden="true"></i><h3>CSS3</h3><p>Styling & animations</p></div>
+        <div class="feat-card" style="text-align: center;"><i class="fa fa-cube fa-2x" aria-hidden="true"></i><h3>GLB Models</h3><p>3D assets</p></div>
+      </div>
+    </div>
+
+    <div class="tab-content">
+      <h2>VR Apartment</h2>
+      <p>Coming soon.</p>
+    </div>
+
+    <div class="tab-content">
+      <h2>TrooKar App</h2>
+      <p>Coming soon.</p>
+    </div> 
+  </div>
+</body>
+</html>

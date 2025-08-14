@@ -1,0 +1,289 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'LFCurrySP';
+}
+
+@font-face {
+  font-family: 'LFCurrySP';
+  src: url('./fonts/LFCurrySP.ttf.woff') format('woff'),
+    url('./fonts/LFCurrySP.ttf.svg#LFCurrySP') format('svg'),
+    url('./fonts/LFCurrySP.ttf.eot'),
+    url('./fonts/LFCurrySP.ttf.eot?#iefix') format('embedded-opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+iframe {
+  clip-path: url(#tv-shape);
+}
+
+
+#experience {
+  position: fixed;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+#experience-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Utilities */
+.hidden {
+  display: none;
+}
+
+/* Modal */
+.modal {
+  z-index: 999;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  max-width: 700px;
+  background-color: black;
+  color: green;
+  padding: 10px;
+}
+
+.modal-wrapper {
+  padding: 12px;
+}
+
+.modal-header {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+/* --- LOADING SCREEN STYLES --- */
+#loading-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000000;
+  z-index: 100;
+  /* Ensure it's on top */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-family: 'Helvetica Neue', Helvetica, Arial, serif;
+  transition: opacity 1s ease-out;
+  /* Fade out transition */
+}
+
+/* Class to hide the loading screen */
+#loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+  /* Make it unclickable when hidden */
+}
+
+.loading-text {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.progress-bar-container {
+  width: 300px;
+  height: 8px;
+  border: 1px solid white;
+  border-radius: 4px;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  /* Start at 0% width */
+  background-color: white;
+  border-radius: 4px;
+  transition: width 0.3s ease-in-out;
+  /* Smooth width transition */
+}
+
+
+
+.number-grid {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  grid-template-rows: repeat(15, 1fr);
+  gap: 6px;
+  width: 90vw;
+  height: 90vh;
+}
+
+.number-cell {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.2rem;
+  color: #0ff;
+  text-align: center;
+  user-select: none;
+  transition: transform 0.5s ease;
+  will-change: transform;
+  opacity: 0.7;
+  vertical-align: middle;
+  align-self: center;
+  justify-self: center;
+}
+
+
+.tv-warp {
+  width: 1600px;
+  height: 1140px;
+
+  background: transparent;
+  border-radius: 50px;
+  border: 0;
+  overflow: hidden;
+  filter:
+    contrast(1.1) brightness(1.05) saturate(1.1);
+}
+
+/* TV container effect */
+.tv-screen {
+  width: 1600px;
+  height: 1140px;
+  overflow: hidden;
+  position: relative;
+  background: transparent;
+  transform-origin: center;
+  transition: transform 0.4s ease, opacity 0.3s ease;
+  opacity: 0;
+  transform: translate(-50%, -50%) matrix3d(-0.001, 0, 0, 0, 0, -0.001, 0, 0, 0, 0, -0.03, 0, 56.9, 56.4, 0, 1) !important;
+}
+
+.tv-screen.on {
+  opacity: 1;
+  transform: translate(-50%, -50%) matrix3d(-0.031, 0, 0, 0, 0, -0.033, 0, 0, 0, 0, -0.03, 0, 56.9, 56.4, 0, 1) !important;
+}
+
+.tv-screen.off {
+  opacity: 0;
+  transform: translate(-50%, -50%) matrix3d(-0.000, 0, 0, 0, 0, -0.000, 0, 0, 0, 0, -0.03, 0, 56.9, 56.4, 0, 1) !important;
+}
+
+
+
+
+/* Main container for all touch controls */
+#touch-controls {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 20px;
+  box-sizing: border-box;
+  z-index: 100;
+  /* Ensure it's on top */
+  pointer-events: none;
+  /* Allows clicks/touches to pass through the container */
+}
+
+/* Hide controls on devices with a mouse/fine pointer */
+@media (hover: hover) and (pointer: fine) {
+  #touch-controls {
+    display: none;
+  }
+}
+
+/* D-Pad Container */
+.d-pad {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: 60px 60px 60px;
+  grid-template-rows: 60px 60px 60px;
+  opacity: 0.6;
+}
+
+/* Make individual buttons clickable again */
+.d-pad div,
+.action-buttons div {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(50, 50, 50, 0.7);
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  user-select: none;
+  /* Prevents text selection on long press */
+  -webkit-user-select: none;
+  /* For Safari */
+}
+
+/* Visual feedback when a button is pressed */
+.d-pad div:active,
+.action-buttons div:active {
+  background-color: rgba(255, 255, 255, 0.7);
+  color: black;
+}
+
+/* Positioning the D-pad buttons */
+#touch-up {
+  grid-area: up;
+  border-radius: 10px 10px 0 0;
+}
+
+#touch-down {
+  grid-area: down;
+  border-radius: 0 0 10px 10px;
+}
+
+#touch-left {
+  grid-area: left;
+  border-radius: 10px 0 0 10px;
+}
+
+#touch-right {
+  grid-area: right;
+  border-radius: 0 10px 10px 0;
+}
+
+/* Action Buttons Container */
+.action-buttons {
+  display: flex;
+  flex-direction: column-reverse;
+  /* Puts RUN button below E */
+  gap: 15px;
+  opacity: 0.6;
+}
+
+.action-buttons div {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  /* Make them circular */
+}
+
+#touch-back {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 20px;
+}

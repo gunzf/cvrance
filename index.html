@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="stylesheet" href="src/style.css">
+    <title>CVrance</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body>
+    <!-- 👇 LOADING SCREEN HTML 👇 -->
+    <div id="loading-screen">
+        <div class="loading-text">CVrance</div>
+        <div class="number-grid"></div>
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+          <div id="touch-controls">
+        <!-- D-Pad for Movement -->
+        <div class="d-pad">
+            <div id="touch-up" data-key="w">▲</div>
+            <div id="touch-left" data-key="a">◄</div>
+            <div id="touch-down" data-key="s">▼</div>
+            <div id="touch-right" data-key="d">►</div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <div id="touch-action" data-key="e" class="action-btn">E</div>
+            <div id="touch-run" data-key="shift" class="run-btn">RUN</div>
+            <div id="touch-back" data-key="escape" class="back-btn">BACK</div>
+        </div>
+      </div>
+    <div id="app">
+      <div id="experience">
+        <canvas id="experience-canvas"></canvas>
+      </div>
+
+      <div class="modal hidden">
+        <div class="modal-wrapper">
+          <div class="modal-header">
+            <h1 class="modal-title">Teste 1</h1>
+            <button class="modal-exit-button">exit</button>
+          </div>
+          <div class="modal-content">
+            <div class="modal-content-wrapper">
+              <button class="modal-cta">Ver mais</button>
+              <div class="modal-description">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Repellendus aut nisi quas molestiae dolor qui veniam nesciunt quaerat, impedit consequuntur quidem dolores harum temporibus nemo, accusamus ullam libero atque labore.
+              Eligendi, ad quibusdam, voluptas nihil tempora accusantium rem adipisci eius reiciendis quia suscipit repudiandae non nisi facere dolor doloribus? Neque quasi, odio itaque consequuntur consequatur sed fugit aliquid harum hic!
+              Exercitationem qui doloremque nam expedita provident, nihil nemo maiores voluptatum, minus incidunt voluptatibus fugit odio consectetur suscipit necessitatibus laborum quos facere ipsum praesentium tempore ea quia labore? Aspernatur, temporibus repudiandae?
+              Ea, inventore reprehenderit sed possimus dolores explicabo dicta eligendi consequuntur magni tempore quis? Culpa eligendi numquam dolor nostrum voluptatem cupiditate error! Corporis sunt incidunt ut fugit nisi! Fuga, laudantium asperiores.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script type="module" src="src/main.js"></script>
+    <script>
+      const grid = document.querySelector('.number-grid');
+      const rows = 15;
+      const cols = 30;
+      const cells = [];
+      let hoveredGroup = [];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const span = document.createElement('span');
+          span.className = 'number-cell';
+          span.dataset.row = r;
+          span.dataset.col = c;
+          span.innerText = Math.floor(Math.random() * 10);
+
+          // Pick cell at row 7, col 15 to show progress
+          if (r === 7 && c === 15) {
+            progressCell = span;
+            span.classList.add('progress-cell');
+            span.innerText = '0%';
+          }
+
+          grid.appendChild(span);
+          cells.push(span);
+        }
+      }
+
+      // Wiggle animation (independent from scale)
+      function wiggle() {
+        cells.forEach(cell => {
+          const scale = parseFloat(cell.dataset.scale) || 1;
+          const offsetX = Math.sin(Date.now() * 0.001 + Math.random() * 100) * 1.5;
+          const offsetY = Math.cos(Date.now() * 0.001 + Math.random() * 100) * 1.5;
+          cell.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+        });
+
+        requestAnimationFrame(wiggle);
+      }
+      wiggle();
+
+      // Hover effect
+      grid.addEventListener('mouseover', (e) => {
+        if (!e.target.classList.contains('number-cell')) return;
+
+        const row = parseInt(e.target.dataset.row);
+        const col = parseInt(e.target.dataset.col);
+
+        hoveredGroup = [];
+
+        cells.forEach(cell => {
+          const r = parseInt(cell.dataset.row);
+          const c = parseInt(cell.dataset.col);
+          const dist = Math.max(Math.abs(row - r), Math.abs(col - c));
+
+          if (dist <= 2) {
+            let scale = 1;
+            if (dist === 0) scale = 2.5;
+            else if (dist === 1) scale = 1.5;
+
+            cell.dataset.scale = scale;
+            hoveredGroup.push(cell);
+          }
+        });
+      });
+
+      grid.addEventListener('mouseout', () => {
+        hoveredGroup.forEach(cell => {
+          cell.dataset.scale = 1;
+        });
+        hoveredGroup = [];
+      });
+
+
+    </script>
+ 
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+    // Observa alterações dentro do body (ou de um container específico)
+    const observer = new MutationObserver((mutations, obs) => {
+    const iframe = document.getElementsByClassName("tv-warp")[0];
+      if (iframe) {
+        // Elemento encontrado, para de observar
+        obs.disconnect();
+
+        function resizeIframe() {
+          const windowWidth = window.innerWidth;
+          const newWidth = windowWidth * 2.5;
+
+          if (windowWidth < 600) {
+            iframe.style.width = newWidth + 'px';
+            const shift = windowWidth * 0.2;
+            iframe.style.transform = `translateX(-${shift}px)`;
+          } else {
+            iframe.style.width = '100%';
+            iframe.style.transform = 'none';
+          }
+        }
+
+        window.addEventListener('resize', resizeIframe);
+        resizeIframe();
+    }
+  });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  </script>
+
+
+
+   
+
+
+
+    <svg width="0" height="0">
+    <clipPath id="tv-shape" clipPathUnits="objectBoundingBox">
+      <path d="M0.95,0.95 C0.8,1,0.2,1,0.05,0.95 C0,0.8,0,0.2,0.05,0.05 C0.2,0,0.8,0,0.95,0.05 C1,0.2,1,0.8,0.95,0.95 Z"/>
+    </clipPath>
+    </svg>
+
+  </body>
+</html>
